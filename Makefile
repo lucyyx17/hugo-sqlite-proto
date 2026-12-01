@@ -1,6 +1,6 @@
 # Hugo + SQLite (solo en build). Cada objetivo hace una cosa.
 .DEFAULT_GOAL := help
-.PHONY: index build serve check clean check-invites help
+.PHONY: index build serve check clean test migrar check-invites help
 
 index:   ## Markdown → SQLite → static/search.json + data/tags.json
 	python3 tools/index.py
@@ -18,6 +18,13 @@ check: index   ## Valida que los JSON generados son JSON de verdad
 
 clean:   ## Borra todo lo generado (public/, resources/, build/, JSON)
 	rm -rf public resources build static/search.json data/tags.json .hugo_build.lock
+
+test:   ## Ejecuta pruebas unitarias del script de migracion
+	python3 -m unittest discover -s tools -p "test_*.py" -v
+
+migrar:   ## Migra entradas Markdown a SQLite de Chyrp Lite (DESTINO=... [SIMULACRO=1])
+	@test -n "$(DESTINO)" || { echo "migrar: falta DESTINO=ruta.sqlite"; exit 1; }
+	python3 tools/migrar.py --destino "$(DESTINO)" $(if $(SIMULACRO),--simulacro,)
 
 check-invites:   ## [profesor] Lista invitaciones de colaborador pendientes (gh auth login)
 	@gh api user/repository_invitations --jq '.[] | "\(.id)\t\(.repository.full_name)\tinvited_by=\(.invited_by.login)\t\(.created_at)"' \
