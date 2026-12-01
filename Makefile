@@ -26,3 +26,9 @@ check-invites:   ## [profesor] Lista invitaciones de colaborador pendientes (gh 
 help:   ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*## .*$$' $(MAKEFILE_LIST) | sort | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
+
+deploy: build   ## Despliega public/ usando rsync hacia DEPLOY_DIR (por defecto /tmp/hugo-sqlite-proto-deploy)
+	@DEST="$${DEPLOY_DIR:-/tmp/hugo-sqlite-proto-deploy}"; \
+	mkdir -p "$$DEST"; \
+	rsync -av --delete public/ "$$DEST/" > /dev/null; \
+	echo "deploy: OK -> $$DEST"
