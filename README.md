@@ -1,8 +1,11 @@
-# SGBD - P1.2: Migracion de Hugo + SQLite a Chyrp Lite + SQLite
+# Migracion de Chyrp Lite de SQLite a MariaDB (SGBD P1.3)
 
-Trabajo realizado en la rama `chyrp-lite` sobre el fork de `hugo-sqlite-proto`.
+Migracion de datos de Chyrp Lite desde SQLite (~/chyrp-datos/blog.sqlite) a MariaDB (base de datos chyrp en utf8mb4 / utf8mb4_unicode_ci) en la rama mariadb, con la instancia migrada en :8081 (~/chyrp-maria) y la de referencia de la P1.2 en :8080 (~/chyrp).
 
-## Cambios principales
-- `tools/migrar.py`: script ETL (`extraer`, `transformar`, `cargar`) con transaccion (`with conn:`), simulacion (`--simulacro`) e idempotencia por `clean`.
-- `tools/test_migrar.py`: pruebas unitarias para funciones puras (`normalizar_fecha`, `etiquetas_json`, `transformar`).
-- `Makefile`: anadidos objetivos `test` y `migrar` (ademas de `test` y `migrar` en `.PHONY`).
+## Componentes y uso
+
+- tools/sqlite2maria.py: filtro CLI que lee SQLite y emite SQL transaccional e idempotente (DELETE + INSERT por lotes) por stdout y resumen por stderr.
+- tools/test_sqlite2maria.py: pruebas unitarias ejecutables con make test.
+- Makefile: objetivo maria para generar build/chyrp.sql desde una copia del SQLite.
+
+make test && make maria ORIGEN=$HOME/chyrp-datos/origen-p13.sqlite
